@@ -14,12 +14,13 @@ type NodeMetadata struct {
 	LastUpdated time.Time `json:"last_updated" gorm:"autoUpdateTime"`
 }
 
-type NodeStatus struct {
-	NodeID      int       `json:"node_id" gorm:"primaryKey"`
-	Temperature float64   `json:"temperature"`
-	Smoke       float64   `json:"smoke"`
-	Flame       bool      `json:"flame"`
-	Battery     int       `json:"battery"`
-	Status      int       `json:"status"` // 1 = OK, 3 = DEAD
-	Timestamp   int64     `json:"timestamp"`
+// Bảng chứa dữ liệu lịch sử từ Rust ghi vào
+type Payload struct {
+	Timestamp   int64   `json:"timestamp" gorm:"index"`
+	Temperature float64 `json:"temperature"`
+	Smoke       float64 `json:"smoke"`
+	Flame       bool    `json:"flame"`
+	NodeID      int     `json:"node_id" gorm:"index"`
+	Battery     int     `json:"battery"`
+	Status      int     `json:"status"` // 0=ALIVE, 1=WARNING, 2=FIRE, 3=DEAD
 }

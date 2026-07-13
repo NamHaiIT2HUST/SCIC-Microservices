@@ -3,6 +3,7 @@ package db
 import (
 	"log"
 	"os"
+	"time"
 
 	"device-manager/models"
 	"gorm.io/driver/postgres"
@@ -25,8 +26,8 @@ func ConnectDB() {
 
 	log.Println("Database connection successfully opened")
 
-	// Migrate the schema
-	err = database.AutoMigrate(&models.NodeMetadata{}, &models.NodeStatus{})
+	// Migrate the schema (Tạo bảng node_metadata và payloads)
+	err = database.AutoMigrate(&models.NodeMetadata{}, &models.Payload{})
 	if err != nil {
 		log.Fatal("Failed to auto migrate database!", err)
 	}
@@ -41,14 +42,16 @@ func ConnectDB() {
 				Floor:  1,
 				Type:   "NORMAL",
 			})
-			database.Create(&models.NodeStatus{
-				NodeID:      i,
-				Temperature: 25.0,
-				Smoke:       15.0,
+			
+			// Ghi 1 bản ghi Payload mẫu
+			database.Create(&models.Payload{
+				Timestamp:   time.Now().UnixMilli(),
+				Temperature: 28.5,
+				Smoke:       12.0,
 				Flame:       false,
+				NodeID:      i,
 				Battery:     100,
-				Status:      1,
-				Timestamp:   0,
+				Status:      0, // ALIVE
 			})
 		}
 	}

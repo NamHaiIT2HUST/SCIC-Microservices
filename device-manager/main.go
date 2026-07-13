@@ -12,43 +12,37 @@ import (
 )
 
 func main() {
-	// Load .env if it exists
 	godotenv.Load()
-
-	// Connect Database
 	db.ConnectDB()
 
-	// Setup Fiber App
 	app := fiber.New()
-
-	// Internal APIs
 	internal := app.Group("/internal")
 
-	// Get all nodes metadata and status
+	// Get latest payload for all nodes
 	internal.Get("/nodes", func(c *fiber.Ctx) error {
-		var metadata []models.NodeMetadata
-		if err := db.DB.Find(&metadata).Error; err != nil {
+		var latestPayloads []models.Payload
+		
+		// Dùng Raw SQL để lấy bản ghi mới nhất của từng node
+		query := `
+			SELECT DISTINCT ON (node_id) *
+			FROM payloads
+			ORDER BY node_id, timestamp DESC
+		`
+		if err := db.DB.Raw(query).Scan(&latestPayloads).Error; err != nil {
 			return c.Status(500).JSON(fiber.Map{"error": err.Error()})
 		}
 
-		var statuses []models.NodeStatus
-		if err := db.DB.Find(&statuses).Error; err != nil {
-			return c.Status(500).JSON(fiber.Map{"error": err.Error()})
-		}
-
-		// Combine them or just return statuses for now (as the frontend only reads status)
-		// Usually we'd map them together, but let's just return the statuses
-		return c.JSON(statuses)
+		return c.JSON(latestPayloads)
 	})
 
-	// Get a single node
 	internal.Get("/nodes/:id", func(c *fiber.Ctx) error {
 		id := c.Params("id")
-		var status models.NodeStatus
-		if err := db.DB.First(&status, id).Error; err != nil {
+		var payload models.Payload
+		// Lấy bản ghi mới nhất của node ID
+		if err := db.DB.Where("node_id = ?", id).Order("timestamp desc").First(&payload).Error; err != nil {
 			return c.Status(404).JSON(fiber.Map{"error": "Node not found"})
 		}
-		return c.JSON(status)
+		return c.JSON(payload)
 	})
 
 	port := os.Getenv("PORT")
