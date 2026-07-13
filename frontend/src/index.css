@@ -1,46 +1,66 @@
 @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap');
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #eaf0f6;
+  --color-panel: #ffffff;
+  --color-bg2: #f4f7fb;
+  --color-bg3: #e2e8f0;
+  --color-border1: #cbd5e1;
+  --color-border2: #94a3b8;
+  --color-textMain: #1e293b;
+  --color-muted: #64748b;
+  --color-accent: #0284c7;
+  --color-fire: #ea580c;
+  --color-safe: #059669;
+  --color-warn: #d97706;
+  --color-critical: #dc2626;
+
+  --font-mono: "Share Tech Mono", monospace;
+  --font-sans: "Barlow", sans-serif;
+  --font-cond: "Barlow Condensed", sans-serif;
+}
 
 @layer base {
   html, body {
-    @apply h-full bg-bg text-textMain font-sans overflow-hidden;
+    height: 100%;
+    background-color: var(--color-bg);
+    color: var(--color-textMain);
+    font-family: var(--font-sans);
+    overflow: hidden;
   }
 }
 
-@layer utilities {
-  .pulse-dot {
-    animation: pulse-dot 2s ease-in-out infinite;
-  }
-  
-  .blink-dot {
-    animation: blink-dot .5s step-end infinite;
-  }
-  
-  @keyframes pulse-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: .4; }
-  }
-  
-  @keyframes blink-dot {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0; }
-  }
+@utility pulse-dot {
+  animation: pulse-dot 2s ease-in-out infinite;
+}
 
-  .scrollbar-hide::-webkit-scrollbar {
-    display: none;
-  }
+@utility blink-dot {
+  animation: blink-dot .5s step-end infinite;
+}
 
-  .custom-scrollbar::-webkit-scrollbar {
-    width: 4px;
-  }
-  .custom-scrollbar::-webkit-scrollbar-track {
-    background: theme('colors.panel');
-  }
-  .custom-scrollbar::-webkit-scrollbar-thumb {
-    background: theme('colors.border1');
-    border-radius: 4px;
-  }
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+
+@keyframes blink-dot {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+.custom-scrollbar::-webkit-scrollbar-track {
+  background-color: var(--color-panel);
+}
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background-color: var(--color-border1);
+  border-radius: 4px;
 }
