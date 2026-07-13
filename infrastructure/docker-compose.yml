@@ -28,5 +28,21 @@ services:
       - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
     restart: unless-stopped
 
+  # Rust Engine (Thu thập MQTT và Ghi DB)
+  rust_engine:
+    build:
+      context: ../../server-sic/backend
+      dockerfile: Dockerfile
+    container_name: scic_rust_engine
+    environment:
+      - DATABASE_URL=postgres://root:rootpassword@postgres:5432/fireguard_db
+      - MQTT_BROKER=mosquitto
+      - MQTT_PORT=1883
+      - RUST_LOG=info
+    depends_on:
+      - postgres
+      - mosquitto
+    restart: unless-stopped
+
 volumes:
   postgres_data:
