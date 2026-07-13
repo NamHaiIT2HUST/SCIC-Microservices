@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useFireStore, NodeData } from './store/useFireStore';
+import { useFireStore, type NodeData } from './store/useFireStore';
 import Header from './components/layout/Header';
 import NodeList from './components/sidebar/NodeList';
 import NodeDetail from './components/sidebar/NodeDetail';
@@ -9,20 +9,29 @@ function App() {
   const { setNodes, setFireStatus, setPaths, setGraph, setIsConnected } = useFireStore();
 
   useEffect(() => {
-    // Polling API Gateway mỗi 2 giây
+    let isMounted = true;
+    
     const fetchData = async () => {
       try {
         const res = await fetch('http://localhost:8080/api/status');
-        if (res.ok) {
-          const data: NodeData[] = await res.json();
-          setNodes(data);
-          setIsConnected(true);
-        } else {
-          setIsConnected(false);
+        if (!res.ok) throw new Error('Network response was not ok');
+        
+        const data: NodeData[] = await res.json();
+        
+        if (isMounted) {
+          if (Array.isArray(data)) {
+            setNodes(data);
+            setIsConnected(true);
+          } else {
+            console.warn("API trả về dữ liệu không phải là mảng:", data);
+            setIsConnected(false);
+          }
         }
       } catch (err) {
-        console.error("Lỗi khi kết nối tới API Gateway:", err);
-        setIsConnected(false);
+        if (isMounted) {
+          console.error("Lỗi khi kết nối tới API Gateway:", err);
+          setIsConnected(false);
+        }
       }
     };
 
@@ -34,24 +43,30 @@ function App() {
     setPaths([]);
     setGraph({});
 
-    return () => clearInterval(intervalId);
-  }, []);
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
+  }, [setNodes, setFireStatus, setPaths, setGraph, setIsConnected]);
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-bg text-textMain font-sans">
+    <div className="flex flex-col h-screen overflow-hidden bg-slate-900 text-slate-100 font-sans selection:bg-accent selection:text-white">
       <Header />
       
       {/* Alert Banner */}
       {useFireStore.getState().hasGlobalFire && (
-        <div className="bg-gradient-to-r from-red-500 via-orange-500 to-red-500 text-white font-sans text-sm font-bold tracking-widest flex items-center justify-center gap-3 py-2 z-20 relative shadow-md">
-          <span className="blink-dot text-lg">⚠</span>
-          <span>PHÁT HIỆN CHÁY — HỆ THỐNG ĐANG KÍCH HOẠT SƠ TÁN</span>
+        <div className="bg-gradient-to-r from-red-600 via-orange-500 to-red-600 text-white font-sans text-sm font-bold tracking-widest flex items-center justify-center gap-3 py-2.5 z-20 relative shadow-[0_4px_15px_rgba(220,38,38,0.5)] animate-pulse">
+          <span className="text-xl">⚠</span>
+          <span>PHÁT HIỆN CHÁY — HỆ THỐNG ĐANG KÍCH HOẠT SƠ TÁN TOÀN DIỆN</span>
+          <span className="text-xl">⚠</span>
         </div>
       )}
 
-      <div className="flex-1 grid grid-cols-[280px_1fr_300px] overflow-hidden">
+      <div className="flex-1 grid grid-cols-[300px_1fr_320px] overflow-hidden">
         <NodeList />
-        <BuildingMap />
+        <div className="relative z-0 shadow-[inset_0_0_50px_rgba(0,0,0,0.5)]">
+          <BuildingMap />
+        </div>
         <NodeDetail />
       </div>
     </div>
