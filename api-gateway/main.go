@@ -31,14 +31,16 @@ func main() {
 	// Forward /api/status to device-manager
 	api.Get("/status", func(c *fiber.Ctx) error {
 		url := deviceManagerURL + "/internal/nodes"
-		if err := proxy.Do(c, url); err != nil {
-			return err
+		agent := fiber.Get(url)
+		statusCode, body, errs := agent.Bytes()
+		
+		if len(errs) > 0 {
+			// Nếu device-manager sập, trả về mảng rỗng để không bị chết Web
+			return c.Status(200).JSON([]interface{}{})
 		}
-		// Remove proxy headers if necessary
-		c.Response().Header.Set("Access-Control-Allow-Origin", "*")
-		c.Response().Header.Set("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS")
-		c.Response().Header.Del(fiber.HeaderServer)
-		return nil
+		
+		c.Set("Content-Type", "application/json")
+		return c.Status(statusCode).Send(body)
 	})
 
 	// Mocking other APIs until Rust engine is integrated completely

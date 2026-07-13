@@ -32,6 +32,10 @@ func main() {
 			return c.Status(500).JSON(fiber.Map{"error": err.Error()})
 		}
 
+		if latestPayloads == nil {
+			latestPayloads = []models.Payload{}
+		}
+
 		return c.JSON(latestPayloads)
 	})
 
