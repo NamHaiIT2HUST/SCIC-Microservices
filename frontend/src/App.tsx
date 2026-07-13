@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { useFireStore } from './store/useFireStore';
+import { useFireStore, NodeData } from './store/useFireStore';
 import Header from './components/layout/Header';
 import NodeList from './components/sidebar/NodeList';
 import NodeDetail from './components/sidebar/NodeDetail';
@@ -9,37 +9,32 @@ function App() {
   const { setNodes, setFireStatus, setPaths, setGraph, setIsConnected } = useFireStore();
 
   useEffect(() => {
-    // Tạm thời khởi tạo mock data để UI có thể hiển thị đẹp mắt
-    const mockNodes = Array.from({ length: 20 }).map((_, i) => ({
-      node_id: i + 1,
-      temperature: 25 + Math.random() * 10 + (i === 4 ? 60 : 0),
-      smoke: 10 + Math.random() * 20 + (i === 4 ? 350 : 0),
-      flame: i === 4,
-      battery: 100 - Math.floor(Math.random() * 10),
-      status: 1,
-      timestamp: Date.now()
-    }));
+    // Polling API Gateway mỗi 2 giây
+    const fetchData = async () => {
+      try {
+        const res = await fetch('http://localhost:8080/api/status');
+        if (res.ok) {
+          const data: NodeData[] = await res.json();
+          setNodes(data);
+          setIsConnected(true);
+        } else {
+          setIsConnected(false);
+        }
+      } catch (err) {
+        console.error("Lỗi khi kết nối tới API Gateway:", err);
+        setIsConnected(false);
+      }
+    };
 
-    setNodes(mockNodes);
-    
-    setFireStatus(true, [{
-      node_id: 5,
-      is_fire: true,
-      fire_probability: 0.98,
-      risk_level: 'Critical'
-    }]);
+    fetchData(); // Lần đầu
+    const intervalId = setInterval(fetchData, 2000);
 
-    setPaths([{
-      node_id: 5,
-      path: [5, 4, 3, 8, 13, 18, 19, 20],
-      total_weight: 45.5,
-      exit_node: 20
-    }]);
+    // Mock Fire Status & Paths (chờ Rust engine tích hợp xong mới lấy thật)
+    setFireStatus(false, []);
+    setPaths([]);
+    setGraph({});
 
-    setGraph({}); // Dummy graph
-    setIsConnected(true);
-
-    // TODO: Sẽ kết nối Websocket thật vào Gateway ở Phase 3
+    return () => clearInterval(intervalId);
   }, []);
 
   return (
