@@ -45,12 +45,12 @@ export default function BuildingMap() {
 
   const getStatusColor = (s: string) => {
     switch(s) {
-      case 'fire': return 'var(--fire)';
-      case 'critical': return 'var(--critical)';
-      case 'warn': return 'var(--warn)';
-      case 'safe': return 'var(--safe)';
-      case 'dead': return 'var(--border2)';
-      default: return 'var(--border)';
+      case 'fire': return 'var(--color-fire)';
+      case 'critical': return 'var(--color-critical)';
+      case 'warn': return 'var(--color-warn)';
+      case 'safe': return 'var(--color-safe)';
+      case 'dead': return 'var(--color-border2)';
+      default: return 'var(--color-border1)';
     }
   };
 
@@ -62,11 +62,11 @@ export default function BuildingMap() {
         const pos = nodePos(id);
         if (c < COLS - 1) {
           const pos2 = nodePos(id + 1);
-          lines.push(<line key={`h-${id}`} x1={pos.x} y1={pos.y} x2={pos2.x} y2={pos2.y} stroke="var(--border1)" strokeWidth="2" strokeLinecap="round" />);
+          lines.push(<line key={`h-${id}`} x1={pos.x} y1={pos.y} x2={pos2.x} y2={pos2.y} stroke="var(--color-border1)" strokeWidth="2" strokeLinecap="round" />);
         }
         if (r < ROWS - 1) {
           const pos2 = nodePos(id + COLS);
-          lines.push(<line key={`v-${id}`} x1={pos.x} y1={pos.y} x2={pos2.x} y2={pos2.y} stroke="var(--border1)" strokeWidth="2" strokeLinecap="round" />);
+          lines.push(<line key={`v-${id}`} x1={pos.x} y1={pos.y} x2={pos2.x} y2={pos2.y} stroke="var(--color-border1)" strokeWidth="2" strokeLinecap="round" />);
         }
       }
     }
@@ -86,7 +86,7 @@ export default function BuildingMap() {
         <line 
           key={`path-${pt.path[i]}-${pt.path[i+1]}`}
           x1={a.x} y1={a.y} x2={b.x} y2={b.y} 
-          stroke="var(--safe)" 
+          stroke="var(--color-safe)" 
           strokeWidth="3.5" 
           strokeDasharray="8 4" 
           opacity="0.8" 
@@ -116,10 +116,10 @@ export default function BuildingMap() {
       }
 
       const glowAttr = isFire ? "url(#glow-fire)" : undefined;
-      const selRing = isSel ? <circle cx={pos.x} cy={pos.y} r={NODE_R + 8} fill="none" stroke="var(--accent)" strokeWidth="2.5" strokeDasharray="6 4" opacity="0.8"/> : null;
-      const exitRing = isExit ? <circle cx={pos.x} cy={pos.y} r={NODE_R + 5} fill="none" stroke="var(--safe)" strokeWidth="1.5" opacity="0.5"/> : null;
+      const selRing = isSel ? <circle cx={pos.x} cy={pos.y} r={NODE_R + 8} fill="none" stroke="var(--color-accent)" strokeWidth="2.5" strokeDasharray="6 4" opacity="0.8"/> : null;
+      const exitRing = isExit ? <circle cx={pos.x} cy={pos.y} r={NODE_R + 5} fill="none" stroke="var(--color-safe)" strokeWidth="1.5" opacity="0.5"/> : null;
       
-      const fillCol = isFire ? 'rgba(234,88,12,.15)' : isDead ? 'var(--bg3)' : 'var(--panel)';
+      const fillCol = isFire ? 'rgba(234,88,12,.15)' : isDead ? 'var(--color-bg3)' : 'var(--color-panel)';
       const strokeW = isFire ? 2.5 : 2;
 
       nodeElements.push(
@@ -152,13 +152,13 @@ export default function BuildingMap() {
             </text>
           )}
           {isExit && (
-            <text x={pos.x} y={pos.y + NODE_R + 14} textAnchor="middle" fill="var(--safe)" fontFamily="'Barlow',sans-serif" fontSize="11" fontWeight="700" opacity="0.9">LỐI RA</text>
+            <text x={pos.x} y={pos.y + NODE_R + 14} textAnchor="middle" fill="var(--color-safe)" fontFamily="'Barlow',sans-serif" fontSize="11" fontWeight="700" opacity="0.9">LỐI RA</text>
           )}
           {isFire && (
-            <text x={pos.x} y={pos.y - NODE_R - 10} textAnchor="middle" fill="var(--fire)" fontSize="14">🔥</text>
+            <text x={pos.x} y={pos.y - NODE_R - 10} textAnchor="middle" fill="var(--color-fire)" fontSize="14">🔥</text>
           )}
           {isDead && (
-            <text x={pos.x} y={pos.y - NODE_R - 10} textAnchor="middle" fill="var(--muted)" fontSize="12">✖</text>
+            <text x={pos.x} y={pos.y - NODE_R - 10} textAnchor="middle" fill="var(--color-muted)" fontSize="12">✖</text>
           )}
         </g>
       );
@@ -206,7 +206,7 @@ export default function BuildingMap() {
           <svg className="w-full h-full" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg">
             <defs>
               <marker id="arr-path" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M2 1L8 5L2 9" fill="none" stroke="var(--safe)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+                <path d="M2 1L8 5L2 9" fill="none" stroke="var(--color-safe)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
               </marker>
               <filter id="glow-fire">
                 <feGaussianBlur stdDeviation="4" result="blur"/>

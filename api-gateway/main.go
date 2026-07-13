@@ -35,6 +35,8 @@ func main() {
 			return err
 		}
 		// Remove proxy headers if necessary
+		c.Response().Header.Set("Access-Control-Allow-Origin", "*")
+		c.Response().Header.Set("Access-Control-Allow-Methods", "GET,POST,PUT,DELETE,OPTIONS")
 		c.Response().Header.Del(fiber.HeaderServer)
 		return nil
 	})
