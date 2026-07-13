@@ -20,7 +20,7 @@ func main() {
 
 	// Get latest payload for all nodes
 	internal.Get("/nodes", func(c *fiber.Ctx) error {
-		var latestPayloads []models.Payload
+		latestPayloads := []models.Payload{}
 		
 		// Dùng Raw SQL để lấy bản ghi mới nhất của từng node
 		query := `
