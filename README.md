@@ -8,6 +8,7 @@
 - **`/device-manager`** (Golang): Service quản lý thiết bị. Chịu trách nhiệm kết nối trực tiếp với PostgreSQL qua GORM, tự động khởi tạo bảng `payloads` và cung cấp API truy xuất dữ liệu cảm biến mới nhất từ lịch sử lưu trữ.
 - **`/api-gateway`** (Golang + Fiber): Service cổng giao tiếp. Đóng vai trò là bức tường bảo vệ và định tuyến các luồng request từ Frontend vào bên trong các Service nội bộ. Nó kết nối qua `fiber.Get` tới Device Manager để tránh lỗi mất Header CORS ảo.
 - **`/frontend`** (React + Vite): Giao diện hiển thị trực quan (Màu xanh Argon). Vẽ lưới tòa nhà (4x5 nodes) và liên tục làm mới dữ liệu từ API Gateway để cảnh báo cháy đỏ chót ngay lập tức khi xảy ra sự cố.
+- **`/frontend-v3`** (React + Vite + WebSocket): Bản nâng cấp mới nhất — kết nối real-time qua WebSocket `/ws` của `server-sic` (có fallback polling REST), bản đồ tòa nhà tự sinh từ `/api/building/graph`, biểu đồ cảm biến, nhật ký sự kiện và chế độ Mock Data để demo không cần backend. Xem chi tiết tại `frontend-v3/README.md`.
 
 ## 🚀 Hướng dẫn khởi chạy
 
