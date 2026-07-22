@@ -58,8 +58,9 @@ export const useFireStore = create<FireState>((set) => ({
   hasGlobalFire: false,
   isConnected: false,
 
-  setNodes: (nodesList) => set((state) => {
-    const newNodes = { ...state.nodes };
+  setNodes: (nodesList) => set(() => {
+    // Replace hoàn toàn, không merge với state cũ — tránh stale data
+    const newNodes: Record<number, NodeData> = {};
     nodesList.forEach(n => newNodes[n.node_id] = n);
     return { nodes: newNodes };
   }),
@@ -74,8 +75,9 @@ export const useFireStore = create<FireState>((set) => ({
     return { hasGlobalFire: hasFire, fireStatus: newFireStatus };
   }),
 
-  setPaths: (pathsList) => set((state) => {
-    const newPaths = { ...state.paths };
+  setPaths: (pathsList) => set(() => {
+    // Replace hoàn toàn, không merge với state cũ — tránh stale path khi topology thay đổi
+    const newPaths: Record<number, PathData> = {};
     pathsList.forEach(p => newPaths[p.node_id] = p);
     return { paths: newPaths };
   }),

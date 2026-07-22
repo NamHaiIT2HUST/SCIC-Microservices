@@ -6,6 +6,22 @@ export default function Header() {
   const hasGlobalFire = useFireStore((state) => state.hasGlobalFire);
   const [time, setTime] = useState<string>('');
 
+  const handleReset = async () => {
+    if (!window.confirm("Bạn có chắc chắn muốn khôi phục hệ thống về trạng thái An Toàn (Reset)? Đảm bảo rằng lửa đã được dập tắt hoặc đây chỉ là diễn tập!")) return;
+    
+    try {
+      const res = await fetch('http://localhost:8080/api/fire/reset', { method: 'POST' });
+      if (res.ok) {
+        // Có thể reload trang hoặc để HTTP Polling tự động làm mới giao diện sau vài giây
+        window.location.reload();
+      } else {
+        alert("Lỗi khi khôi phục hệ thống từ Server.");
+      }
+    } catch (err) {
+      alert("Lỗi mạng khi kết nối đến Server để khôi phục.");
+    }
+  };
+
   useEffect(() => {
     const timer = setInterval(() => {
       setTime(new Date().toLocaleTimeString('vi', { hour12: false }));
@@ -21,6 +37,14 @@ export default function Header() {
       </div>
       
       <div className="flex items-center gap-5">
+        {hasGlobalFire && (
+          <button 
+            onClick={handleReset}
+            className="font-sans text-xs font-bold px-4 py-1.5 rounded-md bg-emerald-600 hover:bg-emerald-500 text-white transition-colors cursor-pointer flex items-center gap-1.5 shadow-[0_0_10px_rgba(16,185,129,0.3)]"
+          >
+            <span className="text-[14px]">⟳</span> KHÔI PHỤC (RESET)
+          </button>
+        )}
         <div className={`flex items-center gap-2 font-sans text-xs font-bold px-4 py-1.5 rounded-full border transition-colors ${
           hasGlobalFire 
             ? 'bg-red-50 border-critical text-critical' 

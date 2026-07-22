@@ -1,20 +1,11 @@
 import { useFireStore } from '../../store/useFireStore';
+import { getNodeStatus } from '../../utils/nodeStatus';
 
 export default function NodeList() {
   const { nodes, fireStatus, selectedNode, setSelectedNode } = useFireStore();
   
   const nodeIds = Object.keys(nodes).map(Number).sort((a, b) => a - b);
 
-  const getNodeStatus = (id: number) => {
-    const fs = fireStatus[id];
-    const p = nodes[id];
-    if (!p) return 'unknown';
-    if (p.status === 3) return 'dead';
-    if (fs && fs.is_fire) return 'fire';
-    if (fs && fs.risk_level === 'High') return 'warn';
-    if (fs && fs.risk_level === 'Critical') return 'critical';
-    return 'safe';
-  };
 
   const StatusBadge = ({ status }: { status: string }) => {
     switch(status) {
@@ -28,7 +19,7 @@ export default function NodeList() {
   };
 
   return (
-    <div className="bg-panel border-r border-border1 flex flex-col overflow-hidden h-full">
+    <div className="bg-panel border-r border-border1 flex flex-col overflow-hidden h-full min-h-0">
       <div className="font-sans text-xs font-bold tracking-widest text-muted uppercase px-4 py-3 border-b border-border1 bg-bg2">
         Danh sách nodes
       </div>
@@ -39,7 +30,7 @@ export default function NodeList() {
         ) : (
           nodeIds.map(id => {
             const p = nodes[id];
-            const s = getNodeStatus(id);
+            const s = getNodeStatus(id, nodes, fireStatus);
             const isSelected = selectedNode === id;
             
             let bgClass = "hover:bg-bg2 border-l-4 border-transparent";
@@ -77,7 +68,7 @@ export default function NodeList() {
         )}
       </div>
 
-      <div className="p-4 border-t border-border1 flex flex-col gap-2 bg-panel">
+      <div className="p-4 border-t border-border1 flex flex-col gap-2 bg-panel shrink-0">
         <div className="flex items-center gap-2 text-[11px] font-semibold text-muted">
           <div className="w-2.5 h-2.5 rounded-full bg-safe shrink-0"></div>An toàn
         </div>

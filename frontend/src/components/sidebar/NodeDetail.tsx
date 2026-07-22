@@ -1,14 +1,13 @@
 import { useFireStore } from '../../store/useFireStore';
 import { ShieldAlert, Flame, Power, Thermometer } from 'lucide-react';
-
-const EXITS = new Set([5, 10, 15, 20]);
+import { EXITS } from '../../config/mapConfig';
 
 export default function NodeDetail() {
   const { nodes, fireStatus, paths, selectedNode, isConnected } = useFireStore();
 
   if (!selectedNode) {
     return (
-      <div className="bg-panel border-l border-border1 flex flex-col h-full">
+      <div className="bg-panel border-l border-border1 flex flex-col h-full min-h-0">
         <div className="font-sans text-xs font-bold tracking-widest text-muted uppercase px-4 py-3 border-b border-border1 bg-bg2">
           Chi tiết node
         </div>
@@ -29,7 +28,7 @@ export default function NodeDetail() {
   const isFire = fs?.is_fire || fs?.risk_level === 'Critical';
 
   return (
-    <div className="bg-panel border-l border-border1 flex flex-col h-full">
+    <div className="bg-panel border-l border-border1 flex flex-col h-full min-h-0">
       <div className="font-sans text-xs font-bold tracking-widest text-muted uppercase px-4 py-3 border-b border-border1 bg-bg2">
         Chi tiết node
       </div>
@@ -49,14 +48,14 @@ export default function NodeDetail() {
         <div className="grid grid-cols-2 gap-3 mb-6">
           <div className="bg-bg2 border border-border1 rounded-xl p-3 transition-transform hover:-translate-y-0.5">
             <div className="text-[10px] font-bold text-muted uppercase mb-1.5">Nhiệt độ</div>
-            <div className={`font-sans text-xl font-bold ${p.temperature > 60 ? 'text-critical' : p.temperature > 40 ? 'text-warn' : 'text-safe'}`}>
+            <div className={`font-sans text-xl font-bold ${p.temperature > 60 ? 'text-critical' : p.temperature > 45 ? 'text-warn' : 'text-safe'}`}>
               {p.temperature?.toFixed(1) || '—'}°C
             </div>
           </div>
-          <div className="bg-bg2 border border-border1 rounded-xl p-3 transition-transform hover:-translate-y-0.5">
+          <div className="bg-bg2 border border-border1 rounded-xl p-3 transition-transform hover:-translate-y-0.5" title="Giá trị ADC thô từ cảm biến MQ-2 (0-4095)">
             <div className="text-[10px] font-bold text-muted uppercase mb-1.5">Khói</div>
-            <div className={`font-sans text-xl font-bold ${p.smoke > 300 ? 'text-critical' : p.smoke > 100 ? 'text-warn' : 'text-safe'}`}>
-              {p.smoke?.toFixed(0) || '—'} ppm
+            <div className={`font-sans text-xl font-bold ${p.smoke > 1000 ? 'text-critical' : p.smoke > 700 ? 'text-warn' : 'text-safe'}`}>
+              {p.smoke?.toFixed(0) || '—'} ADC
             </div>
           </div>
           <div className="bg-bg2 border border-border1 rounded-xl p-3 transition-transform hover:-translate-y-0.5">
@@ -89,12 +88,12 @@ export default function NodeDetail() {
         <div className="mb-4">
           <div className="flex justify-between text-[11px] font-semibold text-muted mb-1.5">
             <span>Khói</span>
-            <span>{p.smoke?.toFixed(0)} / 500 ppm</span>
+            <span>{p.smoke?.toFixed(0)} / 4095 ADC</span>
           </div>
           <div className="h-1.5 bg-bg3 rounded-full overflow-hidden">
             <div 
               className="h-full rounded-full transition-all duration-500 bg-gradient-to-r from-muted to-warn"
-              style={{ width: `${Math.min((p.smoke || 0) / 5, 100)}%` }}
+              style={{ width: `${Math.min((p.smoke || 0) / 40.95, 100)}%` }}
             ></div>
           </div>
         </div>
@@ -163,7 +162,7 @@ export default function NodeDetail() {
 
       <div className="flex items-center gap-2.5 px-5 py-3 border-t border-border1 bg-panel font-sans font-semibold text-[11px] text-muted">
         <div className={`w-2 h-2 rounded-full ${isConnected ? 'bg-safe shadow-[0_0_6px_rgba(5,150,105,0.4)] pulse-dot' : 'bg-critical'}`}></div>
-        <span>{isConnected ? 'WebSocket — LIVE' : 'Mất kết nối — đang thử lại...'}</span>
+        <span>{isConnected ? 'HTTP Polling — LIVE' : 'Mất kết nối — đang thử lại...'}</span>
       </div>
     </div>
   );

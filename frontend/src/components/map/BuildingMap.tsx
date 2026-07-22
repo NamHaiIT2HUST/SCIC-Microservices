@@ -1,13 +1,12 @@
 import { useFireStore } from '../../store/useFireStore';
-import { RefreshCw, Map as MapIcon, Zap } from 'lucide-react';
+import { RefreshCw, Map as MapIcon } from 'lucide-react';
+import {
+  COLS, ROWS, SVG_PAD, NODE_R, NODE_SPACING_X, NODE_SPACING_Y,
+  EXITS, SVG_WIDTH, SVG_HEIGHT_PADDED
+} from '../../config/mapConfig';
+import { getNodeStatus, type NodeStatusType } from '../../utils/nodeStatus';
 
-const COLS = 5;
-const ROWS = 4;
-const SVG_PAD = 60;
-const NODE_R = 24;
-const NODE_SPACING_X = 120;
-const NODE_SPACING_Y = 100;
-const EXITS = new Set([5, 10, 15, 20]);
+// Constants imported from mapConfig — không khai báo lại ở đây
 
 export default function BuildingMap() {
   const { 
@@ -32,15 +31,8 @@ export default function BuildingMap() {
     return { x, y };
   };
 
-  const getNodeStatus = (id: number) => {
-    const fs = fireStatus[id];
-    const p = nodes[id];
-    if (!p) return 'unknown';
-    if (p.status === 3) return 'dead';
-    if (fs && fs.is_fire) return 'fire';
-    if (fs && fs.risk_level === 'High') return 'warn';
-    if (fs && fs.risk_level === 'Critical') return 'critical';
-    return 'safe';
+  const getNodeStatusLocal = (id: number): NodeStatusType => {
+    return getNodeStatus(id, nodes, fireStatus);
   };
 
   const getStatusColor = (s: string) => {
@@ -101,7 +93,7 @@ export default function BuildingMap() {
     const nodeElements = [];
     for (let id = 1; id <= 20; id++) {
       const pos = nodePos(id);
-      const s = getNodeStatus(id);
+      const s = getNodeStatusLocal(id);
       const p = nodes[id];
       const col = getStatusColor(s);
       const isExit = EXITS.has(id);
@@ -203,7 +195,7 @@ export default function BuildingMap() {
         {(!graph && Object.keys(nodes).length === 0) ? (
           <div className="text-muted font-sans font-semibold text-sm">Đang tải dữ liệu bản đồ...</div>
         ) : (
-          <svg className="w-full h-full" viewBox="0 0 600 520" xmlns="http://www.w3.org/2000/svg">
+          <svg className="w-full h-full" viewBox={`0 0 ${SVG_WIDTH} ${SVG_HEIGHT_PADDED}`} xmlns="http://www.w3.org/2000/svg">
             <defs>
               <marker id="arr-path" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
                 <path d="M2 1L8 5L2 9" fill="none" stroke="var(--color-safe)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>

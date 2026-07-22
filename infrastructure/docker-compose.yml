@@ -1,17 +1,6 @@
 version: '3.8'
 services:
-  # MQTT Broker (Dành cho mạch ESP32 gửi/nhận dữ liệu)
-  mosquitto:
-    image: eclipse-mosquitto:latest
-    container_name: scic_mosquitto
-    ports:
-      - "1883:1883"
-      - "9001:9001" # WebSockets (nếu frontend cần nghe MQTT trực tiếp)
-    volumes:
-      - ./mosquitto/config:/mosquitto/config
-      - ./mosquitto/data:/mosquitto/data
-      - ./mosquitto/log:/mosquitto/log
-    restart: unless-stopped
+
 
   # PostgreSQL Database (Dành cho việc lưu vết dữ liệu từ các Node)
   postgres:
@@ -34,14 +23,15 @@ services:
       context: ../../server-sic/backend
       dockerfile: Dockerfile
     container_name: scic_rust_engine
+    ports:
+      - "8080:8080"
     environment:
       - DATABASE_URL=postgres://root:rootpassword@postgres:5432/fireguard_db
-      - MQTT_BROKER=mosquitto
+      - MQTT_BROKER=172.17.0.1
       - MQTT_PORT=1883
       - RUST_LOG=info
     depends_on:
       - postgres
-      - mosquitto
     restart: unless-stopped
 
 volumes:
